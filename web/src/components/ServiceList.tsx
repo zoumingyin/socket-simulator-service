@@ -1,5 +1,5 @@
 import React from 'react';
-import { List, Tag, Button, Popconfirm, Empty, Space, Typography } from 'antd';
+import { Tag, Button, Popconfirm, Empty, Space, Typography } from 'antd';
 import { ExperimentOutlined, DeleteOutlined, ExportOutlined } from '@ant-design/icons';
 import type { Service } from '../types';
 import { serviceBase } from '../api';
@@ -19,25 +19,46 @@ export default function ServiceList({ services, currentId, onSelect, onTest, onD
     return <Empty description="暂无服务" style={{ marginTop: 40 }} />;
   }
   return (
-    <List
-      dataSource={services}
-      style={{ padding: '8px 12px' }}
-      renderItem={(s) => (
-        <List.Item
+    <div style={{ padding: '8px 12px' }}>
+      {services.map((s) => (
+        <div
+          key={s.id}
           onClick={() => onSelect(s)}
           style={{
             cursor: 'pointer',
-            padding: '10px 12px',
+            padding: '12px 16px',
             borderRadius: 8,
-            marginBottom: 8,
+            marginBottom: 10,
             border: '1px solid #e3e8ef',
             background: s.id === currentId ? '#eff6ff' : '#fff',
-            borderColor: s.id === currentId ? '#2563eb' : '#e3e8ef'
+            borderColor: s.id === currentId ? '#2563eb' : '#e3e8ef',
+            transition: 'all 0.2s',
           }}
-          actions={[
+        >
+          {/* 第一行：服务名 + 状态标签 */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+            <Text strong style={{ fontSize: 15, flexShrink: 0 }}>{s.name}</Text>
+            <Space size={4} style={{ flexShrink: 0 }}>
+              <Tag color={s.enabled ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
+                {s.enabled ? '启用' : '停用'}
+              </Tag>
+              {s.port ? (
+                <Tag color="blue" style={{ marginInlineEnd: 0 }}>端口 {s.port}</Tag>
+              ) : (
+                <Tag style={{ marginInlineEnd: 0 }}>主端口</Tag>
+              )}
+              <Tag style={{ marginInlineEnd: 0 }}>{s.rules?.length || 0} 条规则</Tag>
+            </Space>
+          </div>
+
+          {/* 第二行：路径 */}
+          <Text type="secondary" style={{ fontFamily: 'monospace', fontSize: 12, display: 'block', marginBottom: 10 }}>
+            {s.basePath}
+          </Text>
+
+          {/* 第三行：操作按钮 */}
+          <Space size={8}>
             <Button
-              key="visit"
-              type="link"
               size="small"
               icon={<ExportOutlined />}
               onClick={(e) => {
@@ -48,10 +69,8 @@ export default function ServiceList({ services, currentId, onSelect, onTest, onD
               }}
             >
               访问
-            </Button>,
+            </Button>
             <Button
-              key="test"
-              type="link"
               size="small"
               icon={<ExperimentOutlined />}
               onClick={(e) => {
@@ -60,9 +79,8 @@ export default function ServiceList({ services, currentId, onSelect, onTest, onD
               }}
             >
               测试
-            </Button>,
+            </Button>
             <Popconfirm
-              key="del"
               title="确认删除？"
               okText="删除"
               okButtonProps={{ danger: true }}
@@ -73,43 +91,13 @@ export default function ServiceList({ services, currentId, onSelect, onTest, onD
               }}
               onCancel={(e) => e?.stopPropagation()}
             >
-              <Button
-                type="link"
-                size="small"
-                danger
-                icon={<DeleteOutlined />}
-                onClick={(e) => e.stopPropagation()}
-              >
+              <Button size="small" danger icon={<DeleteOutlined />} onClick={(e) => e.stopPropagation()}>
                 删除
               </Button>
             </Popconfirm>
-          ]}
-        >
-          <List.Item.Meta
-            title={<Text strong>{s.name}</Text>}
-            description={
-              <Space direction="vertical" size={2}>
-                <Text type="secondary" style={{ fontFamily: 'monospace', fontSize: 12 }}>
-                  {s.basePath}
-                </Text>
-                <Space size={4}>
-                  <Tag color={s.enabled ? 'green' : 'default'} style={{ marginInlineEnd: 0 }}>
-                    {s.enabled ? '启用' : '停用'}
-                  </Tag>
-                  {s.port ? (
-                    <Tag color="blue" style={{ marginInlineEnd: 0 }}>
-                      端口 {s.port}
-                    </Tag>
-                  ) : (
-                    <Tag style={{ marginInlineEnd: 0 }}>主端口</Tag>
-                  )}
-                  <Tag style={{ marginInlineEnd: 0 }}>{s.rules?.length || 0} 条规则</Tag>
-                </Space>
-              </Space>
-            }
-          />
-        </List.Item>
-      )}
-    />
+          </Space>
+        </div>
+      ))}
+    </div>
   );
 }
