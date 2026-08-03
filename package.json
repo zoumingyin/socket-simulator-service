@@ -1,0 +1,20 @@
+{
+  "name": "http-service-manager",
+  "version": "1.0.0",
+  "description": "HTTP 服务后台管理系统：管理 HTTP 服务的增删改查，并自动创建可访问的 Mock 接口；支持 Tauri 打包为桌面 exe（Rust 后端随 Tauri 编译）。",
+  "scripts": {
+    "dev": "tauri:dev",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.1.0"
+  },
+  "license": "MIT"
+}

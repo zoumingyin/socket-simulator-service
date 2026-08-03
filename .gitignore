@@ -1,0 +1,11 @@
+node_modules/
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+src-tauri/target/
+src-tauri/gen/
+src-tauri/binaries/node-*
+data/
+.workbuddy/
+*.log
+.DS_Store

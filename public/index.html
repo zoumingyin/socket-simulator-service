@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTTP 服务后台管理系统</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🛰️</span>
+      <div>
+        <h1>HTTP 服务后台管理系统</h1>
+        <p class="subtitle">管理 HTTP 服务的增删改查，并自动创建可访问的 Mock 接口</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="healthBadge" class="badge badge-gray">检测中…</span>
+      <span class="port-hint" id="portHint"></span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 左侧：服务列表 -->
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <h2>服务列表</h2>
+        <button id="btnAdd" class="btn btn-primary btn-sm">+ 新增服务</button>
+      </div>
+      <div id="serviceList" class="service-list">
+        <div class="empty">加载中…</div>
+      </div>
+    </aside>
+
+    <!-- 右侧：详情 -->
+    <section class="detail" id="detail">
+      <div class="detail-empty" id="detailEmpty">
+        <div class="big">👈 请选择左侧的一个服务，或点击「新增服务」</div>
+      </div>
+
+      <div id="detailBody" class="detail-body hidden">
+        <div class="detail-head">
+          <div>
+            <h2 id="dName">—</h2>
+            <code id="dBase" class="basepath">—</code>
+          </div>
+          <div class="detail-actions">
+            <label class="switch">
+              <input type="checkbox" id="dEnabled" />
+              <span class="slider"></span>
+              <span id="dEnabledLabel">已启用</span>
+            </label>
+            <button id="btnCopy" class="btn btn-ghost btn-sm">复制接口地址</button>
+            <button id="btnDelete" class="btn btn-danger btn-sm">删除</button>
+          </div>
+        </div>
+
+        <nav class="tabs">
+          <button class="tab active" data-tab="config">服务配置</button>
+          <button class="tab" data-tab="rules">模拟规则</button>
+          <button class="tab" data-tab="test">接口测试</button>
+        </nav>
+
+        <!-- 配置 -->
+        <div class="tab-panel active" id="panel-config">
+          <form id="configForm" class="form">
+            <div class="field">
+              <label>服务名称 <span class="req">*</span></label>
+              <input type="text" id="fName" placeholder="如：用户服务" />
+            </div>
+            <div class="field">
+              <label>基础路径 basePath <span class="req">*</span></label>
+              <input type="text" id="fBase" placeholder="如：/api/users（不可为 /admin/api 开头）" />
+              <small class="hint">新增服务后，该路径即作为可访问的 HTTP 接口挂载。</small>
+            </div>
+            <div class="field">
+              <label>描述</label>
+              <input type="text" id="fDesc" placeholder="服务说明" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>默认状态码</label>
+                <input type="number" id="fDefStatus" value="200" />
+              </div>
+            </div>
+            <div class="field">
+              <label>默认响应体（未匹配规则时返回）</label>
+              <textarea id="fDefResp" rows="6" placeholder='{"message":"service online"}'></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">保存配置</button>
+              <span id="configMsg" class="msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <!-- 规则 -->
+        <div class="tab-panel" id="panel-rules">
+          <div class="rules-head">
+            <h3>模拟数据规则</h3>
+            <button id="btnAddRule" class="btn btn-primary btn-sm">+ 新增规则</button>
+          </div>
+          <div id="ruleList" class="rule-list"></div>
+
+          <div id="ruleEditor" class="rule-editor hidden">
+            <h4 id="ruleEditorTitle">新增规则</h4>
+            <form id="ruleForm" class="form">
+              <input type="hidden" id="rId" />
+              <div class="field-row">
+                <div class="field">
+                  <label>方法</label>
+                  <select id="rMethod">
+                    <option>ALL</option><option>GET</option><option>POST</option>
+                    <option>PUT</option><option>DELETE</option><option>PATCH</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>路径（相对 basePath）</label>
+                  <input type="text" id="rPath" placeholder="如 /:id 或 / 或 /list/*" value="/" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label>状态码</label>
+                  <input type="number" id="rStatus" value="200" />
+                </div>
+                <div class="field">
+                  <label>延迟(ms)</label>
+                  <input type="number" id="rDelay" value="0" min="0" />
+                </div>
+              </div>
+              <div class="field">
+                <label>Content-Type</label>
+                <input type="text" id="rContentType" value="application/json" />
+              </div>
+              <div class="field">
+                <label>响应体（支持模板：{{path.id}} {{query.x}} {{body.name}} {{now}} {{random}}）</label>
+                <textarea id="rResp" rows="7" placeholder='{"id":"{{path.id}}","name":"用户{{path.id}}"}'></textarea>
+              </div>
+              <div class="field">
+                <label>描述</label>
+                <input type="text" id="rDesc" placeholder="规则说明" />
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">保存规则</button>
+                <button type="button" id="btnCancelRule" class="btn btn-ghost">取消</button>
+                <span id="ruleMsg" class="msg"></span>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- 测试 -->
+        <div class="tab-panel" id="panel-test">
+          <form id="testForm" class="form">
+            <div class="field-row">
+              <div class="field field-method">
+                <label>方法</label>
+                <select id="tMethod">
+                  <option>GET</option><option>POST</option><option>PUT</option>
+                  <option>DELETE</option><option>PATCH</option>
+                </select>
+              </div>
+              <div class="field field-url">
+                <label>请求路径（相对 basePath）</label>
+                <div class="url-input">
+                  <span class="url-prefix" id="tPrefix">/api/users</span>
+                  <input type="text" id="tPath" value="/" placeholder="/:id 等" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-send">发送</button>
+            </div>
+            <div class="field">
+              <label>请求体（JSON，POST/PUT/PATCH 有效）</label>
+              <textarea id="tBody" rows="5" placeholder='{"name":"张三"}'></textarea>
+            </div>
+          </form>
+          <div id="testResult" class="test-result hidden">
+            <div class="result-head">
+              <span id="tStatus" class="status-pill">—</span>
+              <span id="tTime" class="muted"></span>
+            </div>
+            <pre id="tOutput" class="output"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 新增服务弹窗 -->
+  <div id="modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>新增 HTTP 服务</h3>
+        <button id="modalClose" class="btn btn-ghost btn-sm">✕</button>
+      </div>
+      <form id="addForm" class="form">
+        <div class="field">
+          <label>服务名称 <span class="req">*</span></label>
+          <input type="text" id="aName" placeholder="如：订单服务" />
+        </div>
+        <div class="field">
+          <label>基础路径 basePath <span class="req">*</span></label>
+          <input type="text" id="aBase" placeholder="如：/api/orders" />
+          <small class="hint">保存后将自动创建该 HTTP 接口，立即可访问。</small>
+        </div>
+        <div class="field">
+          <label>描述</label>
+          <input type="text" id="aDesc" placeholder="服务说明" />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">创建并启用</button>
+          <span id="addMsg" class="msg"></span>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

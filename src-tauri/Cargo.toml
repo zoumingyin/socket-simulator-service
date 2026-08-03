@@ -1,0 +1,23 @@
+[package]
+name = "http-service-manager"
+version = "1.0.0"
+description = "HTTP 服务后台管理系统"
+authors = ["you"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+axum = "0.7"
+tokio = { version = "1", features = ["full"] }
+base64 = "0.22"
+chrono = { version = "0.4", features = ["serde"] }
+tokio-util = "0.7"
+
+[features]
+# 默认不开启任何额外特性；tauri 的默认特性在 tauri 依赖中已包含。
+custom-protocol = ["tauri/custom-protocol"]

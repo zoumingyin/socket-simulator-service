@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "默认权限：后端已用 Rust(axum) 重写并嵌入 Tauri 进程，无需 node sidecar。路径读取（resource_dir/app_data_dir）由 core:default 覆盖。",
+  "windows": ["main"],
+  "permissions": [
+    "core:default"
+  ]
+}
