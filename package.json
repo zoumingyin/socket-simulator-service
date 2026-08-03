@@ -4,12 +4,13 @@
   "description": "HTTP 服务后台管理系统：管理 HTTP 服务的增删改查，并自动创建可访问的 Mock 接口；支持 Tauri 打包为桌面 exe（Rust 后端随 Tauri 编译）。",
   "scripts": {
     "dev": "tauri:dev",
-    "dev:web": "npm --prefix web run dev",
-    "build:web": "npm --prefix web run build",
+    "dev:web": "pnpm --filter http-service-manager-web dev",
+    "build:web": "pnpm --filter http-service-manager-web build",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build"
   },
+  "packageManager": "pnpm@9.15.0",
   "engines": {
     "node": ">=16"
   },
