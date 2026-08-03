@@ -134,13 +134,21 @@ export default function App() {
           padding: '0 24px'
         }}
       >
-        <Space>
-          <ApiOutlined style={{ fontSize: 22, color: '#2563eb' }} />
-          <div>
-            <Title level={4} style={{ margin: 0 }}>
+        <Space style={{ flex: 1, minWidth: 0 }}>
+          <ApiOutlined style={{ fontSize: 22, color: '#2563eb', flexShrink: 0 }} />
+          <div style={{ minWidth: 0, overflow: 'hidden' }}>
+            <Title
+              level={4}
+              style={{ margin: 0, whiteSpace: 'nowrap' }}
+              ellipsis={{ tooltip: true }}
+            >
               HTTP 服务后台管理系统
             </Title>
-            <Text type="secondary" style={{ fontSize: 12 }}>
+            <Text
+              type="secondary"
+              style={{ fontSize: 12, display: 'block' }}
+              ellipsis={{ tooltip: true }}
+            >
               管理 HTTP 服务增删改查，并自动创建可访问的 Mock 接口
             </Text>
           </div>

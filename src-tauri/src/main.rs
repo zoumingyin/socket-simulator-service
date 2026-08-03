@@ -81,6 +81,11 @@ fn main() {
                 });
             }
 
+            // 显式设置窗口标题，确保 OS 标题栏干净（覆盖任何来源的附加字符）
+            if let Some(win) = app.get_webview_window("main") {
+                let _ = win.set_title("HTTP 服务后台管理系统");
+            }
+
             // 等待后端就绪后再展示窗口，避免首屏接口 404
             wait_for_port(port, 80);
             Ok(())
