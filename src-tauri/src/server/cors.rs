@@ -17,7 +17,7 @@ pub async fn cors_mw(req: Request, next: Next) -> Response {
                 "Access-Control-Allow-Methods",
                 "GET,POST,PUT,DELETE,OPTIONS",
             )
-            .header("Access-Control-Allow-Headers", "Content-Type")
+            .header("Access-Control-Allow-Headers", "*")
             .body(axum::body::Body::empty())
             .unwrap_or_else(|_| StatusCode::NO_CONTENT.into_response());
     }
@@ -34,7 +34,7 @@ pub async fn cors_mw(req: Request, next: Next) -> Response {
     );
     headers.insert(
         "Access-Control-Allow-Headers",
-        HeaderValue::from_static("Content-Type"),
+        HeaderValue::from_static("*"),
     );
     response
 }
