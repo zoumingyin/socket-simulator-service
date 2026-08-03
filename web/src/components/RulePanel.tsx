@@ -13,7 +13,7 @@ import {
   Space,
   Typography
 } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
+import { PlusOutlined, EditOutlined, DeleteOutlined, FormatPainterOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { Service, MockRule } from '../types';
 import { api } from '../api';
@@ -50,10 +50,20 @@ export default function RulePanel({ service, onSaved }: Props) {
       statusCode: 200,
       delay: 0,
       contentType: 'application/json',
-      response: '',
+      response: '{\n  "message": "ok"\n}',
       description: ''
     });
     setOpen(true);
+  };
+
+  const formatResponse = () => {
+    const raw = form.getFieldValue('response');
+    try {
+      const parsed = JSON.parse(raw);
+      form.setFieldValue('response', JSON.stringify(parsed, null, 2));
+    } catch {
+      message.error('不是合法的 JSON，无法格式化');
+    }
   };
 
   const openEdit = (rule: MockRule) => {
@@ -213,7 +223,14 @@ export default function RulePanel({ service, onSaved }: Props) {
             </Form.Item>
           </Space>
           <Form.Item
-            label="响应体（模板：{{path.id}} {{query.x}} {{body.name}} {{now}} {{random}}）"
+            label={
+              <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+                <span>响应体（模板：{`{{path.id}} {{query.x}} {{body.name}} {{now}} {{random}}`}）</span>
+                <Button type="link" size="small" icon={<FormatPainterOutlined />} onClick={formatResponse}>
+                  格式化 JSON
+                </Button>
+              </span>
+            }
             name="response"
           >
             <Input.TextArea rows={7} placeholder='{"id":"{{path.id}}","name":"用户{{path.id}}"}' />

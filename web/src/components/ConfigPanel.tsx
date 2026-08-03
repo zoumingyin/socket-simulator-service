@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Form, Input, InputNumber, Button, App as AntApp, Space } from 'antd';
+import { FormatPainterOutlined } from '@ant-design/icons';
 import type { Service } from '../types';
 import { api } from '../api';
 
@@ -29,9 +30,19 @@ export default function ConfigPanel({ service, onSaved }: Props) {
       port: service.port ?? undefined,
       description: service.description,
       defaultStatusCode: service.defaultStatusCode,
-      defaultResponse: service.defaultResponse
+      defaultResponse: service.defaultResponse || '{\n  "message": "ok"\n}'
     });
   }, [service, form]);
+
+  const formatDefaultResponse = () => {
+    const raw = form.getFieldValue('defaultResponse');
+    try {
+      const parsed = JSON.parse(raw);
+      form.setFieldValue('defaultResponse', JSON.stringify(parsed, null, 2));
+    } catch {
+      message.error('不是合法的 JSON，无法格式化');
+    }
+  };
 
   const onFinish = async (values: FormValues) => {
     setSaving(true);
@@ -96,7 +107,17 @@ export default function ConfigPanel({ service, onSaved }: Props) {
         <InputNumber min={100} max={599} style={{ width: 160 }} />
       </Form.Item>
 
-      <Form.Item label="默认响应体（未匹配规则时返回）" name="defaultResponse">
+      <Form.Item
+        label={
+          <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+            <span>默认响应体（未匹配规则时返回）</span>
+            <Button type="link" size="small" icon={<FormatPainterOutlined />} onClick={formatDefaultResponse}>
+              格式化 JSON
+            </Button>
+          </span>
+        }
+        name="defaultResponse"
+      >
         <Input.TextArea rows={6} placeholder='{"message":"service online"}' />
       </Form.Item>
 
